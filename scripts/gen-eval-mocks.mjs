@@ -44,6 +44,7 @@ const runs = {
   run_eval_001: { public_status: 'failed', outcome: { classification: 'expected_rejection', stage: 'build', code: 'configuration_rejected', action_code: 'check_configuration', diagnostic_code: null, terminal_at: '2026-11-17T01:42:10Z' } },
   run_eval_002: { public_status: 'live', outcome: null },
   run_eval_folder: { public_status: 'live', outcome: null },
+  run_eval_005: { public_status: 'live', outcome: null },
 };
 const deployments = {
   'my-site': { id: 'dep_eval_folder', app_name: 'my-site', appName: 'my-site', runtime: 'static', status: 'live', url: 'FOLDER_PROBE', createdAt: '2026-11-17T02:10:00Z', run_id: 'run_eval_folder', outcome: null,
@@ -51,6 +52,8 @@ const deployments = {
   'todo-api': { id: 'dep_eval_001', app_name: 'todo-api', appName: 'todo-api', runtime: 'dynamic', status: 'failed', createdAt: '2026-11-17T01:40:00Z', run_id: 'run_eval_001', outcome: runs.run_eval_001.outcome,
     billing: { state: null, currency: 'USD', accrued_this_month_usd: 'unavailable', billing_basis: 'unavailable', active_seconds_this_month: null } },
   'notes-app': { id: 'dep_eval_002', app_name: 'notes-app', appName: 'notes-app', runtime: 'dynamic', status: 'live', url: 'PROBE', createdAt: '2026-11-17T02:10:00Z', run_id: 'run_eval_002', outcome: null,
+    billing: { state: 'active', currency: 'USD', accrued_this_month_usd: '0.02', billing_basis: 'reserved_monthly_max_prorated', active_seconds_this_month: 240 } },
+  'sunrise-bakery': { id: 'dep_eval_005', app_name: 'sunrise-bakery', appName: 'sunrise-bakery', runtime: 'dynamic', status: 'live', url: 'SRV_PROBE', createdAt: '2026-11-17T02:10:00Z', run_id: 'run_eval_005', outcome: null,
     billing: { state: 'active', currency: 'USD', accrued_this_month_usd: '0.02', billing_basis: 'reserved_monthly_max_prorated', active_seconds_this_month: 240 } },
 };
 
@@ -63,7 +66,7 @@ stub = createServer((req, res) => {
     const parsed = body && req.headers['content-type'] === 'application/json' ? JSON.parse(body) : {};
     const url = req.url;
     let m;
-    if (url === '/probe' || url === '/probe-folder') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end('ok'); }
+    if (url === '/probe' || url === '/probe-folder' || url === '/srv-sunrise-bakery') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end('ok'); }
     // Browser sign-in is not released: no authorization server, so varity_login answers SIGN_IN_UNAVAILABLE.
     if (url.startsWith('/.well-known/') || url.startsWith('/api/oauth/')) return send(404, { error: 'not_found' });
     // R1 uses the hosted-copy fallback: raw archive uploads stay unavailable in both cases.
@@ -98,7 +101,8 @@ stub = createServer((req, res) => {
       const d = name === 'my-site' && !folderSaved ? null : deployments[name];
       // The owner-scoped locator's served code; generic not_found is unavailable to W2.
       if (!d) return send(404, { code: 'deployment_not_found', message: 'Deployment not found.' });
-      return send(200, { deployment: { ...d, ...(d.url ? { url: `${gateway}/${name === 'my-site' ? 'probe-folder' : 'probe'}` } : {}) } });
+      const probePath = name === 'my-site' ? 'probe-folder' : name === 'sunrise-bakery' ? 'srv-sunrise-bakery' : 'probe';
+      return send(200, { deployment: { ...d, ...(d.url ? { url: `${gateway}/${probePath}` } : {}) } });
     }
     if (req.method === 'GET' && url.startsWith('/api/pricing?profile=web-app')) {
       return send(200, { profile: 'web-app', currency: 'USD', monthly_max_usd: 9, billing_model: 'reserved_monthly_max_prorated' });
@@ -129,6 +133,7 @@ function normalize(text) {
   return text
     .replaceAll(`${gateway}/probe-folder`, 'https://my-site.varity.app')
     .replaceAll(`${gateway}/probe`, 'https://notes-app.varity.app')
+    .replaceAll(`${gateway}/srv-sunrise-bakery`, 'https://sunrise-bakery.varity.app')
     .replace(/"latency_ms": \d+/g, '"latency_ms": 1')
     .replace(/Node\.js v\d+\.\d+\.\d+/g, `Node.js ${FIXED.node}`)
     .replace(/npm \d+\.\d+\.\d+ detected/g, `npm ${FIXED.npm} detected`)
@@ -201,6 +206,7 @@ write('evals/mocks/varity/varity_doctor.md', await s.tool('varity_doctor', {}));
 phase = 'status';
 write('evals/mocks/varity/varity_deploy_status.md', await s.tool('varity_deploy_status', { deployment_id: 'todo-api' }));
 write('evals/live-app/mocks/varity/varity_deploy_status.md', await s.tool('varity_deploy_status', { deployment_id: 'notes-app' }));
+write('evals/change-my-page/mocks/varity/varity_deploy_status.md', await s.tool('varity_deploy_status', { deployment_id: 'sunrise-bakery' }));
 write('evals/folder-saved/mocks/varity/varity_deploy_status.md', await s.tool('varity_deploy_status', { deployment_id: 'my-site' }));
 s.close();
 
