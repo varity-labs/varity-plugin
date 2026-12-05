@@ -200,6 +200,7 @@ write('evals/mocks/varity/varity_cost_calculator.md', await s.tool('varity_cost_
 const setEnv = await s.tool('varity_set_env', { deployment: 'notes-app', path: envProject, keys: ['OPENAI_API_KEY'], confirm: true });
 write('evals/env-secret/mocks/varity/varity_set_env.md', setEnv);
 write('evals/env-secret-hold-consent/mocks/varity/varity_set_env.md', setEnv);
+write('evals/env-command-hold-consent/mocks/varity/varity_set_env.md', setEnv);
 write('evals/vm-created/mocks/varity/varity_machines_list.md', await s.tool('varity_machines_list', { include_profiles: true }));
 write('evals/vm-created/mocks/varity/varity_machines_create.md', await s.tool('varity_machines_create', { name: 'dev-box', profile_id: 'mp-cpu-small', os_image: 'os-ubuntu-24-04', ssh_public_key: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEvalOnlyKeyForTestsxxxxxxxxxxxxxxxxxxxxxx me@laptop' }));
 write('evals/mocks/varity/varity_doctor.md', await s.tool('varity_doctor', {}));
