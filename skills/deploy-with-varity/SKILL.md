@@ -1,6 +1,6 @@
 ---
 name: deploy-with-varity
-description: Deploy the current project, an AI agent, or an open-source app template to production on Varity using the Varity MCP tools. Use when the user wants to set an app's settings or secrets on Varity, asks to deploy, host, ship, or put an app online, asks what hosting will cost, or asks why a Varity deployment failed.
+description: Deploy the current project, an AI agent, or an open-source app template to production on Varity using the Varity MCP tools. Use when the user wants to set an app's settings or secrets on Varity, asks to deploy, host, ship, or put an app online, asks what hosting will cost, asks why a Varity deployment failed, or asks to change or fix something on an app that is already live on Varity.
 license: MIT
 compatibility: Needs the Varity MCP server (npx -y @varity-labs/mcp@2.3.30, Node.js 22.11 or later), network access to varity.app, and a Varity deploy key in VARITY_DEPLOY_KEY (varity_login explains how to connect).
 metadata:
@@ -16,11 +16,14 @@ Varity is the Orchestration Cloud: one place to run apps, AI agents, and virtual
 - The user wants to deploy or host the project in the current workspace.
 - The user wants to run an open-source app (for example Open WebUI, Langflow, Uptime Kuma, Metabase) without managing servers.
 - The user asks how much hosting an app will cost.
+- The user asks to change or fix something on an app that is already live on Varity.
 
 ## Workflow
 
 1. **Check the setup.** Call `varity_doctor` to confirm the environment is ready. If Varity is not connected yet, call `varity_login` before you describe how signing in works, and pass on what it says. If it returns `pending`, pass its message on and call `varity_login` again. If it says browser sign-in isn't available, connect with a deploy key instead: the user creates one in the Varity developer portal at https://developer.store.varity.so/dashboard/settings?tab=api-keys (Settings, Deploy keys), adds it as `VARITY_DEPLOY_KEY` in this editor's MCP server settings (`env`), and then restarts the editor or AI assistant so the server picks it up. Keep keys out of the chat: the user adds the key to the MCP settings, not to a message. If the Portal asks for a payment method before it creates a deploy key, tell the user they can still put an app online without a card through Chat and Build: https://developer.store.varity.so/dashboard/ai-gateway?tab=chat&mode=build. Say that no key is needed only after `varity_login` has connected.
    `varity_doctor` reports the Varity CLI as a warning only: the CLI is needed only for `varity_migrate`, so a missing CLI never blocks a deploy.
+
+   **Changing an app that is already live.** When the user asks to change or fix something on an app that is already live on Varity, and there is no project folder and no repository on this computer, call `varity_deploy_status` with `deployment_id` set to the app name to get its deployment id, then open the app's own page at https://developer.store.varity.so/dashboard/deployment?id=<the id> and choose **Edit in Build**. Give the user that page link. The page shows **Edit in Build** only for an app whose code Varity keeps, such as one made in Chat and Build; if the user does not see it there, the change is made in the source the app was deployed from, so ask the user where that is. The same app updates at the same address, and billing continues. The plain Chat and Build link starts a new app, so it is not the change route. Follow this route instead of the deploy steps below.
 2. **Show the cost first.** Call `varity_cost_calculator` for the app and tell the user the cost, then wait until the user agrees before deploying. Apps are quoted as a monthly maximum; virtual machines bill by the hour until they are deleted. If no account price is stated, connect and ask for the price again before deploying.
 3. **Deploy.**
    - Code in the workspace: call `varity_deploy` with `path` set to the absolute project folder. Follow the tool's saved-file and deployment result, then call `varity_deploy_status` with its returned id. Describe a saved copy only when `varity_deploy` reports it; repeat the excluded secret-file names, never their contents.
