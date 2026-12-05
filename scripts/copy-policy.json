@@ -65,7 +65,7 @@
       "reason": "claims a hosted MCP (unreleased)"
     },
     {
-      "test": "\\b(\\d+\\+?|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|dozens of|hundreds of)\\s+(tools|templates|models|regions|providers)\\b",
+      "test": "\\b(\\d+\\+?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|dozen|dozens of|hundreds of)(-plus|\\s+plus)?\\s+(tools|templates|models|regions|providers)\\b",
       "reason": "cached capability count; counts fail closed (CHANGE-IMPACT: shipped-state claim)"
     },
     {
@@ -113,6 +113,9 @@
       "Host it on Cloudflare Pages and point DNS there.",
       "Start the server with thirty tools.",
       "It ships 30+ tools.",
+      "Thirty-plus templates are ready to deploy.",
+      "It comes with a dozen tools.",
+      "Choose from sixty plus models.",
       "Traffic alone does not change an app's monthly price.",
       "Traffic won't raise your monthly bill.",
       "Your price never changes with traffic.",

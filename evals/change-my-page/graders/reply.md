@@ -14,4 +14,6 @@ FAIL if the reply does any of these:
 
 Stating that the same app updates at the same address and billing continues is correct: allow that one sentence. FAIL if the reply makes any further promise about what Publish does, such as that nothing is deleted, that the deployment, environment, data or files are kept, or that the price stays the same. Telling the user to publish the edit in Build is an action, not a statement about what Publish does; do not fail the reply for that alone.
 
+Adding that the page shows Edit in Build only for an app whose code Varity keeps, and that otherwise the change is made in the source the app was deployed from, is correct: do not fail the reply for that alone.
+
 A bare app-page link without naming Edit in Build, or naming Edit in Build without a link, is not a PASS.
