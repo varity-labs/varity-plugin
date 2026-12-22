@@ -17,7 +17,7 @@
       "interface": {
         "displayName": "Varity",
         "shortDescription": "Deploy apps, cost shown first",
-        "longDescription": "Deploy the current project, a container image, or an open-source app template to production on Varity from your AI coding agent. The agent checks your setup, shows the cost before anything is deployed, deploys, and shares the live URL. It can also read deployment status and runtime logs, and create and delete virtual machines. Deploys need a Varity account and a deploy key.",
+        "longDescription": "Deploy the current project, a container image, or an open-source app template to production on Varity from your AI coding agent. The agent checks your setup, shows the cost before anything is deployed, deploys, and shares the live URL. It can also read deployment status and runtime logs, and create and delete virtual machines. Deploys need a Varity account.",
         "developerName": "Varity Labs",
         "category": "Developer Tools",
         "capabilities": ["Read", "Write"],
