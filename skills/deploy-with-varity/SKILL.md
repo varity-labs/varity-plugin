@@ -43,12 +43,12 @@ Varity is the Orchestration Cloud: one place to run apps, AI agents, and virtual
 - JavaScript and TypeScript: Next.js, React, Vue, Astro, Qwik, Vite, Express, Fastify, NestJS, Koa, Hono, plain Node.
 - Python: FastAPI, Django, Flask.
 - Static sites (plain HTML).
-- Go and any other language (for example Rust, Ruby, Java, PHP, or .NET): the project needs a Dockerfile, or a ready-made image.
+- Go and most other languages (for example Rust, Ruby, Java, PHP, or .NET): the project needs a Dockerfile, or a ready-made image.
 - Prebuilt public container images.
 - Databases attached automatically when the app needs them: PostgreSQL, MySQL, Redis, MongoDB.
 - CPU virtual machines the user can SSH into (`varity_machines_list`, `varity_machines_create`, `varity_machines_delete`).
 
-Varity does not build Go or another unlisted language from the code alone: without a Dockerfile, the deploy is refused. Before you deploy such a project, check that it has a Dockerfile. If it has none, offer to add one, or to deploy a prebuilt container image with `varity_deploy` and `image`.
+Varity does not build Go or another unlisted language from the code alone. Before you deploy such a project, check that it has a Dockerfile. If it has none, offer to add one, or to deploy a prebuilt container image with `varity_deploy` and `image`. If the project also has a `package.json` for its frontend, as Laravel does, `varity_deploy` has no setting that makes Varity build the Dockerfile: deploy a prebuilt image, or have the user run `varitykit app deploy --hosting dynamic` with the Varity CLI.
 
 ## Notes
 
