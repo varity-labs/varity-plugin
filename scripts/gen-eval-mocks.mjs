@@ -67,7 +67,7 @@ stub = createServer((req, res) => {
     const url = req.url;
     let m;
     if (url === '/probe' || url === '/probe-folder' || url === '/srv-sunrise-bakery') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end('ok'); }
-    // Browser sign-in is not released: no authorization server, so varity_login answers SIGN_IN_UNAVAILABLE.
+    // These evals cover the deploy-key path: no authorization server here, so varity_login answers SIGN_IN_UNAVAILABLE.
     if (url.startsWith('/.well-known/') || url.startsWith('/api/oauth/')) return send(404, { error: 'not_found' });
     // R1 uses the hosted-copy fallback: raw archive uploads stay unavailable in both cases.
     if (req.method === 'POST' && url === '/api/deployments/sources') return send(404, { code: 'uploads_unavailable', message: 'Not found' });

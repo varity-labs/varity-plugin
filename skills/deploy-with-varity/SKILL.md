@@ -2,7 +2,7 @@
 name: deploy-with-varity
 description: Deploy the current project, an AI agent, or an open-source app template to production on Varity using the Varity MCP tools. Use when the user wants to set an app's settings or secrets on Varity, asks to deploy, host, ship, or put an app online, asks what hosting will cost, asks why a Varity deployment failed, or asks to change or fix something on an app that is already live on Varity.
 license: MIT
-compatibility: Needs the Varity MCP server (npx -y @varity-labs/mcp@2.3.30, Node.js 22.11 or later), network access to varity.app, and a Varity deploy key in VARITY_DEPLOY_KEY (varity_login explains how to connect).
+compatibility: Needs the Varity MCP server (npx -y @varity-labs/mcp@2.3.30, Node.js 22.11 or later), network access to varity.app, and a Varity account (varity_login connects it).
 metadata:
   source: https://github.com/varity-labs/varity-plugin/tree/main/skills/deploy-with-varity
 ---
