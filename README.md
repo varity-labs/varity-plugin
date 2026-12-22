@@ -56,7 +56,7 @@ The skill needs the Varity MCP server: install the plugin, or add the server to 
 - Node.js 22.11 or later
 - A Varity account. Ask your agent to connect to Varity: `varity_login` opens a browser tab, and you confirm there.
 - For CI or scripts, use a deploy key instead: create it in the [developer portal](https://developer.store.varity.so/dashboard/settings?tab=api-keys) (Settings, Deploy keys), set it as `VARITY_DEPLOY_KEY` in the MCP config (`env`) or in the shell that launches your editor or agent, then restart the editor or agent. When more than one is set, the server uses `VARITY_DEPLOY_KEY` first, then the sign-in file `~/.varitykit/config.json`, then the legacy `VARITY_API_KEY`. Keep the key out of the chat.
-- The Varity CLI (`pipx install varitykit`) only for `varity_migrate`, and optionally to sign in
+- The Varity CLI (`pipx install varitykit`) only for `varity_migrate` and to name Redis or object storage, and optionally to sign in
 
 ## Data handling
 
