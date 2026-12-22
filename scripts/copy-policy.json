@@ -64,11 +64,6 @@
       "reason": "cached capability count; counts fail closed (CHANGE-IMPACT: shipped-state claim)"
     },
     {
-      "test": "\\bbrowser\\s+(sign-?in|tab|login)\\b|\\bthrough (your|the) browser\\b|\\b(sign|log)s?\\s+(you\\s+)?in\\b[^.]{0,40}\\bbrowser\\b",
-      "allow": "\\bbrowser sign-in (isn'?t|is not) available( right now| yet)?|\\bwhere browser sign-in is available\\b",
-      "reason": "browser sign-in is not released; mention it only as \"browser sign-in isn't available\" or \"where browser sign-in is available\""
-    },
-    {
       "test": "\\btraffic\\b[^.]{0,40}\\b(does not|doesn'?t|do not|don'?t|won'?t|will not|never|cannot|can'?t)\\s+(change|raise|increase|affect)\\b[^.]{0,40}\\b(price|bill|cost|charge|pay)|\\b(price|bill|cost|charge|pay)s?\\b[^.]{0,40}\\b((does not|doesn'?t|do not|don'?t|won'?t|will not|never|cannot|can'?t)\\s+(change|rise|go up|increase)s?|stays? the same|regardless of)\\b[^.]{0,20}\\btraffic\\b",
       "reason": "promises a price that traffic cannot change (marketing-canon \u00a75; not in PRICING.md)"
     },
@@ -96,13 +91,8 @@
       "Varity can upload your project folder directly.",
       "Connect through the remote MCP server at mcp.varity.so.",
       "Use the Hosted  MCP.",
-      "Browser sign-in is now available everywhere.",
-      "Sign in through your browser in one click.",
-      "varity_login opens a browser tab where you sign in.",
-      "Connect with browser sign-in.",
       "Start the Varity MCP server with 30 tools.",
       "Your code stays private. Do not tell the user that any option keeps their code private.",
-      "Browser sign-in is live today (browser tools run on your machine).",
       "Varity can only deploy public code, so do not say Varity needs GitHub.",
       "Deploy to Vercel on the fly.",
       "Host it on Cloudflare Pages and point DNS there.",
@@ -120,6 +110,7 @@
       "Restarting never holds additional balance."
     ],
     "mustPass": [
+      "`varity_login` opens a browser tab, and you confirm there.",
       "Use Cloudflare DNS for your custom domain.",
       "Point your other hostname at Varity with a CNAME.",
       "If it says browser sign-in isn't available, connect with a deploy key instead.",
