@@ -17,5 +17,5 @@ The first runs the pinned Claude Code `plugin validate --strict`. The budget che
 - **Pins follow npm latest.** Every `@varity-labs/mcp@<version>` pin names the published npm `latest` of `@varity-labs/mcp`, never an unpublished version. Move all pins together (`.mcp.json`, `mcp.json`, `gemini-extension.json`, `README.md`, `skills/deploy-with-varity/SKILL.md`, `scripts/eval-mocks/package.json`), then run `node scripts/gen-eval-mocks.mjs` and commit the regenerated `evals/`.
 - All four manifest versions move together (`plugin.json`, `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json`).
 - Do not hand-edit eval mocks; regenerate them.
-- No `CLAUDE.md` at the repository root: the root is the plugin folder users install, and `plugin validate --strict` fails on a root `CLAUDE.md`. This file is the agent entry point.
+- No `CLAUDE.md` at the repository root (plugin validate --strict rejects it there); `.claude/CLAUDE.md` imports this file (`@../AGENTS.md`). This file is the agent entry point.
 - This repository is public: put no credentials, internal hosts or private links in it.
