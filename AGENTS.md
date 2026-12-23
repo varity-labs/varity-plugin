@@ -6,10 +6,11 @@ This repository is the Varity plugin for AI editors. It is configuration and tex
 
 ```bash
 node scripts/validate-plugin.mjs
+node --test scripts/file-budgets.test.mjs
 node scripts/validate-agent-plugin-schemas.mjs
 ```
 
-The first runs the pinned Claude Code `plugin validate --strict`. The second runs the copy policy (`scripts/validate-copy.mjs`), checks that every MCP pin and every manifest version agree, and validates `plugin.json` and `mcp.json` against the pinned Agent Plugins schemas. CI runs both on every pull request.
+The first runs the pinned Claude Code `plugin validate --strict`. The budget check enforces `.github/file-budgets.json` (source 500 lines, tests 600, docs 30 KB, this file 150 lines, relative links in this file and ARCHITECTURE.md resolve). The last runs the copy policy (`scripts/validate-copy.mjs`), checks that every MCP pin and every manifest version agree, and validates `plugin.json` and `mcp.json` against the pinned Agent Plugins schemas. CI runs all three on every pull request.
 
 ## Rules
 
