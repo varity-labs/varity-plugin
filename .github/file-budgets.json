@@ -1,0 +1,17 @@
+{
+  "limits": {
+    "src_lines": 500,
+    "test_lines": 600,
+    "doc_bytes": 30000,
+    "skill_lines": 500,
+    "agents_lines": 150
+  },
+  "exempt": [
+    "evals/mocks/**",
+    "evals/*/mocks/**",
+    "scripts/eval-mocks/package-lock.json"
+  ],
+  "allowlist": {},
+  "keep": [],
+  "forbid": []
+}

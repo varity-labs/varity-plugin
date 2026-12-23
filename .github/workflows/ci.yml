@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: "22"
       - name: Claude plugin directory validation
-        run: node scripts/validate-plugin.mjs
+        run: node scripts/validate-plugin.mjs && node --test scripts/file-budgets.test.mjs
       - name: Check MCP pins and manifest versions agree, and validate root plugin.json and mcp.json against Agent Plugins 1.0.0
         run: node scripts/validate-agent-plugin-schemas.mjs
       - name: Eval mocks match the pinned published @varity-labs/mcp
