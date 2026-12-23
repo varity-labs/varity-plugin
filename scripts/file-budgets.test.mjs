@@ -63,8 +63,22 @@ function brokenLinks(root, file) {
   return broken;
 }
 
-export function checkBudgets(root, files) {
+const REQUIRED_LIMITS = ['src_lines', 'test_lines', 'doc_bytes', 'skill_lines', 'agents_lines'];
+
+// Fails closed: a missing or non-numeric limit, or an allowlist entry without a numeric size, throws.
+export function readConfig(root) {
   const config = JSON.parse(readFileSync(join(root, '.github/file-budgets.json'), 'utf8'));
+  for (const key of REQUIRED_LIMITS) {
+    if (typeof config.limits?.[key] !== 'number') throw new Error(`file-budgets.json: limits.${key} must be a number`);
+  }
+  for (const [path, entry] of Object.entries(config.allowlist ?? {})) {
+    if (typeof entry?.size !== 'number') throw new Error(`file-budgets.json: allowlist["${path}"].size must be a number`);
+  }
+  return config;
+}
+
+export function checkBudgets(root, files) {
+  const config = readConfig(root);
   const exempt = (config.exempt ?? []).map(globToRegExp);
   const allowlist = config.allowlist ?? {};
   const failures = [];
@@ -78,9 +92,8 @@ export function checkBudgets(root, files) {
     const entry = allowlist[file];
     if (size > limit) over.push(`${file}: ${size} ${unit} (limit ${limit})`);
     if (entry) {
-      const recorded = entry[unit];
-      if (typeof recorded !== 'number') failures.push(`${file}: allowlist entry has no "${unit}" number`);
-      else if (size > recorded) failures.push(`${file}: grew to ${size} ${unit}, allowlisted at ${recorded} (${entry.reason})`);
+      const recorded = entry.size;
+      if (size > recorded) failures.push(`${file}: grew to ${size} ${unit}, allowlisted at ${recorded} (${entry.reason})`);
     } else if (size > limit) {
       failures.push(`${file}: ${size} ${unit} is over the ${limit} limit and not allowlisted`);
     }
@@ -113,7 +126,7 @@ if (process.argv.includes('--report')) {
       'ARCHITECTURE.md': '# Architecture\n',
       ...files,
       '.github/file-budgets.json': JSON.stringify({
-        limits: { src_lines: 500, test_lines: 600, doc_bytes: 30720, skill_lines: 500, agents_lines: 150 },
+        limits: { src_lines: 500, test_lines: 600, doc_bytes: 30000, skill_lines: 500, agents_lines: 150 },
         exempt: [],
         allowlist: {},
         keep: [],
@@ -147,12 +160,20 @@ if (process.argv.includes('--report')) {
     assert.deepEqual(fixture({ 'gen/a.mjs': lines(900) }, { exempt: ['gen/**'] }), []);
   });
   test('fixture: a grown allowlisted file fails and a shrunk one passes', () => {
-    const allowlist = { 'scripts/a.mjs': { lines: 700, reason: 'wave-3' } };
+    const allowlist = { 'scripts/a.mjs': { size: 700, reason: 'wave-3' } };
     assert.equal(fixture({ 'scripts/a.mjs': lines(701) }, { allowlist }).length, 1);
     assert.deepEqual(fixture({ 'scripts/a.mjs': lines(650) }, { allowlist }), []);
   });
   test('fixture: a doc over its byte budget fails', () => {
-    assert.equal(fixture({ 'docs/a.md': 'x'.repeat(30721) }).length, 1);
+    assert.equal(fixture({ 'docs/a.md': 'x'.repeat(30001) }).length, 1);
+  });
+  test('fixture: a missing or misspelled limit key throws', () => {
+    const limits = { src: 500, test_lines: 600, doc_bytes: 30000, skill_lines: 500, agents_lines: 150 };
+    assert.throws(() => fixture({}, { limits }), /limits\.src_lines must be a number/);
+  });
+  test('fixture: an allowlist entry without a numeric size throws', () => {
+    const allowlist = { 'scripts/a.mjs': { lines: 700, reason: 'wave-3' } };
+    assert.throws(() => fixture({ 'scripts/a.mjs': lines(600) }, { allowlist }), /size must be a number/);
   });
   test('fixture: CLAUDE.md drift fails', () => {
     assert.equal(fixture({ 'CLAUDE.md': '# Rules\n@AGENTS.md\n' }).length, 1);
