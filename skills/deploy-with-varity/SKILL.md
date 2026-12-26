@@ -18,6 +18,17 @@ Varity is the Orchestration Cloud: one place to run apps, AI agents, and virtual
 - The user asks how much hosting an app will cost.
 - The user asks to change or fix something on an app that is already live on Varity.
 
+## If the Varity tools are missing
+
+If `varity_doctor` is available, go straight to step 1, even if the user is signed out.
+
+Otherwise, ask the user to check the editor's MCP settings:
+
+- If `varity` is listed, ask them to enable or fix that server.
+- If it's absent, ask them to use Node.js 22.11 or later and add a stdio server named `varity` with launch command `npx -y @varity-labs/mcp@2.3.30` in the editor, not in a shell.
+
+Ask the user to reload the editor. Continue only when `varity_doctor` appears in the tool list.
+
 ## Workflow
 
 1. **Check the setup.** Call `varity_doctor` to confirm the environment is ready. If Varity is not connected yet, call `varity_login` before you describe how signing in works, and pass on what it says. If it returns `pending`, pass its message on and call `varity_login` again. If it says browser sign-in isn't available, connect with a deploy key instead: the user creates one in the Varity developer portal at https://developer.store.varity.so/dashboard/settings?tab=api-keys (Settings, Deploy keys), adds it as `VARITY_DEPLOY_KEY` in this editor's MCP server settings (`env`), and then restarts the editor or AI assistant so the server picks it up. Keep keys out of the chat: the user adds the key to the MCP settings, not to a message. If the Portal asks for a payment method before it creates a deploy key, tell the user they can still put an app online without a card through Chat and Build: https://developer.store.varity.so/dashboard/ai-gateway?tab=chat&mode=build. Say that no key is needed only after `varity_login` has connected.
