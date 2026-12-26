@@ -1,5 +1,5 @@
 {
-  "description": "Copy rules for the plugin's own texts (README, manifests, skills). Whitespace is collapsed, every span matching `allow` is removed, and the line fails a forbidden rule when `test` still matches what remains. `required` holds only text an eval grades word for word (the Chat and Build link the folder-chat-and-build and private-repo graders look for) and the one rule no eval grades yet (connect and ask for the price again when no account price is stated; remove it once an eval covers it), plus the /varity:env names-only line (setting values stay in `.env` and never go through the chat), because it is a secret-handling invariant CI must keep; skill behaviour and ordering are graded by the evals, not pinned here. This rejects known phrasings only; the LLM-graded evals and review are the enforcement of record.",
+  "description": "Copy rules for README, manifests and skills. Whitespace is collapsed, every span matching `allow` is removed, and the line fails when `test` still matches. `required` protects the portal link, account price check and names-only secret handling. Fixtures test known phrasings; evals and review grade behaviour.",
   "texts": [
     "README.md",
     "plugin.json",
@@ -44,7 +44,7 @@
     {
       "test": "\\bcan only (build|put|deploy|take)\\b|\\bonly (builds?|deploys?|accepts?|takes?)\\b[^.]{0,20}\\bpublic\\b|\\bstored publicly\\b|\\bneeds? (your )?code on github\\b|\\bvaritys? needs github\\b",
       "allow": "do not say varity needs github",
-      "reason": "leads with GitHub-only; for a folder lead with Chat and Build"
+      "reason": "treats public source as a prerequisite for deployment"
     },
     {
       "test": "\\b(stays?|remains?|kept|keeps?)\\b[^.]{0,40}\\bprivate\\b",
@@ -115,8 +115,8 @@
       "Point your other hostname at Varity with a CNAME.",
       "If it says browser sign-in isn't available, connect with a deploy key instead.",
       "Build, dev server, dependency install and browser tools run on your machine.",
-      "Bring up GitHub only if the user asks: until then, do not offer GitHub or a public repository as a way forward and do not say Varity needs GitHub.",
-      "Pass `visibility: \"public\"`, because the tool creates a private repository by default.",
+      "Ask for an accessible, authorized source for those files, such as an existing repository or a prebuilt image of that project.",
+      "Ask for explicit approval to publish that reviewed snapshot before creation.",
       "Varity reads the Git `origin` remote; for a public GitHub repository it detects the framework.",
       "Keep the key out of the chat.",
       "Open the developer portal in your browser to create a deploy key.",
