@@ -2,18 +2,28 @@
 
 Deploy apps and AI agents to production from your AI editor, with the cost shown before you deploy.
 
-[Varity](https://varity.so) is the Orchestration Cloud: one place to run applications, AI agents, and virtual machines. This plugin connects your AI coding agent to Varity through the [Varity MCP server](https://github.com/varity-labs/varity-mcp) and adds a `deploy-with-varity` skill that walks the agent through checking the setup, showing the cost, deploying, and sharing the live URL.
+## Check your setup and cost
 
-## What's included
+The full plugin includes the Varity server and the deployment skill. **Skill only** gives your agent instructions but still needs the server.
 
-| Part | What it does |
-|---|---|
-| `mcp.json`, `.mcp.json`, `gemini-extension.json` | Start the Varity MCP server (`npx -y @varity-labs/mcp@2.3.30`) with tools for sign-in, deploys, status with build errors, logs, app settings from a `.env` file, custom domains, open-source app and AI agent templates, CPU virtual machines, and cost estimates |
-| `skills/deploy-with-varity` | Tells the agent when and how to deploy with Varity |
-| `skills/deploy`, `skills/status`, `skills/env`, `skills/logs` | Commands you run yourself in Claude Code: `/varity:deploy`, `/varity:status`, `/varity:env <project folder> <SETTING_NAME ...>` (names only; values stay in `.env`), `/varity:logs <app>` |
-| `plugin.json`, `.claude-plugin`, `.cursor-plugin` | Plugin manifests: `plugin.json` for Agent Plugins clients such as Codex, GitHub Copilot CLI, VS Code and Kiro, `.claude-plugin` for Claude Code, `.cursor-plugin` for Cursor |
+Check your editor's plugin and tool settings. If Varity is listed but its tools are missing, enable or fix the existing plugin or server instead of adding another. If neither is listed, [choose one installation method](#install). Reload your editor after any changes.
+
+Open your project and ask your agent:
+
+> Check my Varity setup and account, then estimate what this project would cost. Don't deploy anything.
+
+`varity_doctor` checks your setup; if you're not connected, ask your agent to run `varity_login` to sign in.
+
+- For browser sign-in, follow the prompt or open the link on the same computer that runs the Varity server.
+- Only if you also see a short code can you open the link on another device. Confirm only a code you requested.
+- If sign-in is still `pending` after you confirm, ask your agent to run `varity_login` again to finish the same sign-in.
+- If browser sign-in is unavailable, follow the [deploy key instructions](#requirements). Never paste a key into chat.
+
+Static site prices depend on how many sites your account already runs. If there's no account price, ask for another estimate after signing in and review it before approving a deployment.
 
 ## Install
+
+Use Node.js 22.11 or later. Installing the plugin does not sign you in.
 
 **Claude Code**
 
@@ -36,9 +46,7 @@ gemini extensions install https://github.com/varity-labs/varity-plugin
 npx skills add varity-labs/varity-plugin --skill deploy-with-varity
 ```
 
-The skill needs the Varity MCP server: install the plugin, or add the server to your MCP config as shown below.
-
-**Any MCP client:** add the server directly.
+**Server only or with the standalone skill:** if the plugin and server are both absent, add this to your editor's MCP settings.
 
 ```json
 {
@@ -54,9 +62,18 @@ The skill needs the Varity MCP server: install the plugin, or add the server to 
 ## Requirements
 
 - Node.js 22.11 or later
-- A Varity account. Ask your agent to connect to Varity: `varity_login` opens a browser tab, and you confirm there.
-- For CI or scripts, use a deploy key instead: create it in the [developer portal](https://developer.store.varity.so/dashboard/settings?tab=api-keys) (Settings, Deploy keys), set it as `VARITY_DEPLOY_KEY` in the MCP config (`env`) or in the shell that launches your editor or agent, then restart the editor or agent. When more than one is set, the server uses `VARITY_DEPLOY_KEY` first, then the sign-in file `~/.varitykit/config.json`, then the legacy `VARITY_API_KEY`. Keep the key out of the chat.
+- A Varity account for deployment.
+- If browser sign-in is unavailable or you're running CI or scripts, create a deploy key in the [developer portal](https://developer.store.varity.so/dashboard/settings?tab=api-keys) (Settings, Deploy keys). Set `VARITY_DEPLOY_KEY` in the server's MCP settings (`env`) or in the shell that launches your editor or agent, then restart the editor or agent. The server uses `VARITY_DEPLOY_KEY` first, then the sign-in file `~/.varitykit/config.json`, then the legacy `VARITY_API_KEY`. Keep the key out of the chat.
 - The Varity CLI (`pipx install varitykit`) only for `varity_migrate` and to name Redis or object storage, and optionally to sign in
+
+## What's included
+
+| Part | What it does |
+|---|---|
+| `mcp.json`, `.mcp.json`, `gemini-extension.json` | Start the [Varity MCP server](https://github.com/varity-labs/varity-mcp) (`npx -y @varity-labs/mcp@2.3.30`) with tools for sign-in, deploys, status with build errors, logs, app settings from a `.env` file, custom domains, open-source app and AI agent templates, CPU virtual machines, and cost estimates |
+| `skills/deploy-with-varity` | Tells the agent when and how to deploy with Varity |
+| `skills/deploy`, `skills/status`, `skills/env`, `skills/logs` | Commands you run yourself in Claude Code: `/varity:deploy`, `/varity:status`, `/varity:env <project folder> <SETTING_NAME ...>` (names only; values stay in `.env`), `/varity:logs <app>` |
+| `plugin.json`, `.claude-plugin`, `.cursor-plugin` | Plugin manifests: `plugin.json` for Agent Plugins clients such as Codex, GitHub Copilot CLI, VS Code and Kiro, `.claude-plugin` for Claude Code, `.cursor-plugin` for Cursor |
 
 ## Data handling
 
