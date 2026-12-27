@@ -55,6 +55,27 @@ for (const [file, lines] of Object.entries(policy.required)) {
   }
 }
 
+// The first request must work without reading the skill or setting up a key first.
+const onboarding = read('README.md').split(/^## Install$/m)[0].replace(/\s+/g, ' ');
+const steps = [
+  ['plugin vs skill only', /full plugin[^.]*includes[^.]*server[^.]*skill\. \*\*skill only\*\*[^.]*needs[^.]*server/i],
+  ['reuse existing setup', /enable or fix[^.]*instead of adding/i],
+  ['reload', /reload your editor/i],
+  ['read-only first request', /> Check my Varity setup[^.]*account[^.]*estimate[^.]*cost\. Don['’]t deploy anything\./i],
+  ['conditional sign-in', /varity_doctor[^.]*if [^.]*not connected[^.]*varity_login/i],
+  ['browser or device', /browser[^.]*link[^.]*device\. [^.]*code[^.]*confirm/i],
+  ['pending retry', /pending[^.]*varity_login` again/i],
+  ['unavailable fallback', /if [^.]*sign-in is unavailable[^.]*deploy key instructions\]\(#requirements\)/i],
+  ['key safety', /never paste[^.]*key[^.]*chat/i],
+  ['account estimate', /static site prices depend[^.]*account/i],
+];
+let remaining = onboarding;
+for (const [step, pattern] of steps) {
+  const match = pattern.exec(remaining);
+  if (!match) problems.push(`README.md: missing or out of order before Install: ${step}`);
+  else remaining = remaining.slice(match.index + match[0].length);
+}
+
 if (problems.length > 0) {
   console.error([...new Set(problems)].join('\n'));
   process.exit(1);

@@ -10,6 +10,12 @@
     "skills/*/SKILL.md"
   ],
   "required": {
+    "README.md": [
+      "https://developer.store.varity.so/dashboard/settings?tab=api-keys",
+      "Set `VARITY_DEPLOY_KEY`",
+      "then restart the editor or agent",
+      "`VARITY_DEPLOY_KEY` first, then the sign-in file `~/.varitykit/config.json`, then the legacy `VARITY_API_KEY`"
+    ],
     "skills/deploy-with-varity/SKILL.md": [
       "https://developer.store.varity.so/dashboard/ai-gateway?tab=chat&mode=build",
       "If no account price is stated, connect and ask for the price again before deploying"
@@ -19,6 +25,10 @@
     ]
   },
   "forbidden": [
+    {
+      "test": "\\bvarity_login`? (?:always )?opens (?:a |your )?browser\\b",
+      "reason": "promises a browser opens instead of following the sign-in prompt"
+    },
     {
       "test": "\\b(never|don'?t|do not)\\s+(suggest|recommend|mention|name|offer)\\b[^.]{0,60}\\b(host|hosting|hosts|provider|platform|cloud)\\b",
       "reason": "rules out other hosts; say nothing about alternatives and end in a Varity action"
@@ -74,6 +84,7 @@
   ],
   "fixtures": {
     "mustFlag": [
+      "`varity_login` opens a browser tab, and you confirm there.",
       "Never suggest another hosting service.",
       "Do not suggest any other hosting provider.",
       "Don't recommend a different host.",
@@ -110,7 +121,7 @@
       "Restarting never holds additional balance."
     ],
     "mustPass": [
-      "`varity_login` opens a browser tab, and you confirm there.",
+      "If a browser tab opens, confirm there.",
       "Use Cloudflare DNS for your custom domain.",
       "Point your other hostname at Varity with a CNAME.",
       "If it says browser sign-in isn't available, connect with a deploy key instead.",
