@@ -14,7 +14,8 @@ Open your project and ask your agent:
 
 `varity_doctor` checks your setup; if you're not connected, ask your agent to run `varity_login` to sign in.
 
-- Follow the browser prompt or open the link on any device. If shown a code, confirm only one you requested.
+- For browser sign-in, follow the prompt or open the link on the same computer that runs the Varity server.
+- Only if you also see a short code can you open the link on another device. Confirm only a code you requested.
 - If sign-in is still `pending` after you confirm, ask your agent to run `varity_login` again to finish the same sign-in.
 - If browser sign-in is unavailable, follow the [deploy key instructions](#requirements). Never paste a key into chat.
 
