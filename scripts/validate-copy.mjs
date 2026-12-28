@@ -56,7 +56,8 @@ for (const [file, lines] of Object.entries(policy.required)) {
 }
 
 // The first request must work without reading the skill or setting up a key first.
-const onboarding = read('README.md').split(/^## Install$/m)[0].replace(/\s+/g, ' ');
+const readme = read('README.md');
+const onboarding = readme.split(/^## Install$/m)[0].replace(/\s+/g, ' ');
 const steps = [
   ['plugin vs skill only', /full plugin[^.]*includes[^.]*server[^.]*skill\. \*\*skill only\*\*[^.]*needs[^.]*server/i],
   ['reuse existing setup', /enable or fix[^.]*instead of adding/i],
@@ -76,6 +77,25 @@ for (const [step, pattern] of steps) {
   if (!match) problems.push(`README.md: missing or out of order before Install: ${step}`);
   else remaining = remaining.slice(match.index + match[0].length);
 }
+
+// An unqualified URL can select an older GitHub release. Don't let a second example hide it.
+const install = 'gemini extensions install https://github.com/varity-labs/varity-plugin';
+const main = `${install} --ref main`;
+function selectsMain(text) {
+  const section = text.split(/^## Install$/m)[1]?.split(/^## /m)[0];
+  const gemini = section?.split(/^\*\*Gemini CLI\*\*$/m)[1]?.split(/^\*\*/m)[0];
+  return gemini?.includes(`\n\`\`\`bash\n${main}\n\`\`\``) &&
+    text.match(/\bgemini\s+extensions\s+install\b/g)?.length === 1;
+}
+
+const example = (command) => `## Install\n\n**Gemini CLI**\n\n\`\`\`bash\n${command}\n\`\`\`\n`;
+if (!selectsMain(example(main))) problems.push('Gemini fixture rejected --ref main');
+for (const stale of [install, `${install} --ref v1.0.1`]) {
+  if (selectsMain(example(stale)) || selectsMain(example(main) + stale)) {
+    problems.push(`Gemini fixture accepted a stale command: ${stale}`);
+  }
+}
+if (!selectsMain(readme)) problems.push(`README.md: Gemini CLI must show one install command: ${main}`);
 
 if (problems.length > 0) {
   console.error([...new Set(problems)].join('\n'));

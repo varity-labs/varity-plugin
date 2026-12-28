@@ -34,9 +34,15 @@ claude plugin install varity@varity-plugin
 
 **Gemini CLI**
 
+Run `gemini extensions list` first. If `varity` is installed, check its source, version and ref or release tag. Don't install a second copy or assume an update switches a release to `main`. If you want to switch, back up your local settings before removing the old extension.
+
+For a new install, specify `main`. Without it, Gemini CLI can pick an older GitHub release. If Gemini offers to use `git clone` instead, continue only after checking that you trust the repository below and its `main` branch.
+
 ```bash
-gemini extensions install https://github.com/varity-labs/varity-plugin
+gemini extensions install https://github.com/varity-labs/varity-plugin --ref main
 ```
+
+Restart Gemini CLI and run `gemini extensions list` again. Check that `varity` is enabled, shows `Ref: main` and matches the version in [gemini-extension.json](https://github.com/varity-labs/varity-plugin/blob/main/gemini-extension.json). Then [check your setup and cost](#check-your-setup-and-cost) without deploying.
 
 **Cursor, Codex, GitHub Copilot CLI, VS Code and Kiro:** these clients load Agent Plugins, which use the root `plugin.json` and `mcp.json`; Cursor also has its own manifest in `.cursor-plugin/plugin.json`. Add the plugin from the client's plugin settings with the repository URL `https://github.com/varity-labs/varity-plugin`. In Kiro, open the Powers panel, choose **Add Custom Power**, then **Import power from GitHub**.
 
