@@ -97,6 +97,30 @@ for (const stale of [install, `${install} --ref v1.0.1`]) {
 }
 if (!selectsMain(readme)) problems.push(`README.md: Gemini CLI must show one install command: ${main}`);
 
+// Manifest support doesn't imply a shared install flow. Check each client's own instructions.
+const routes = [
+  ['VS Code', /Chat: Install Plugin from Source.*repository URL/],
+  ['Kiro', /Powers.*Add Custom Power.*Import power from a repository URL.*repository root.*standalone skill/],
+  ['GitHub Copilot CLI', /policy.*add.*marketplace.*install/i],
+  ['Codex CLI', /marketplace.*\/plugins.*varity@varity-plugin.*new session/],
+  ['Cursor', /server-only/i],
+];
+const shared = /plugin settings with the repository URL/i;
+const blanket = "Add the plugin from the client's plugin settings with the repository URL";
+const instructions = readme.split(/^## Install$/m)[1]?.split(/^## /m)[0] ?? '';
+const lines = instructions.split('\n');
+if (!instructions.includes('repository URL `https://github.com/varity-labs/varity-plugin`')) {
+  problems.push('README.md: missing repository root URL for VS Code and Kiro');
+}
+if (!shared.test(blanket)) problems.push('Shared plugin settings fixture passed');
+if (shared.test(instructions.replace(/\s+/g, ' '))) problems.push('README.md: remove shared plugin settings advice');
+for (const [client, route] of routes) {
+  const prefix = `- [${client}]`;
+  const line = lines.find((line) => line.startsWith(prefix));
+  if (!line || !route.test(line)) problems.push(`README.md: missing ${client} install route`);
+  if (route.test(`${prefix}: ${blanket}`)) problems.push(`${client} fixture accepted shared settings`);
+}
+
 if (problems.length > 0) {
   console.error([...new Set(problems)].join('\n'));
   process.exit(1);

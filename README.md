@@ -44,7 +44,15 @@ gemini extensions install https://github.com/varity-labs/varity-plugin --ref mai
 
 Restart Gemini CLI and run `gemini extensions list` again. Check that `varity` is enabled, shows `Ref: main` and matches the version in [gemini-extension.json](https://github.com/varity-labs/varity-plugin/blob/main/gemini-extension.json). Then [check your setup and cost](#check-your-setup-and-cost) without deploying.
 
-**Cursor, Codex, GitHub Copilot CLI, VS Code and Kiro:** these clients load Agent Plugins, which use the root `plugin.json` and `mcp.json`; Cursor also has its own manifest in `.cursor-plugin/plugin.json`. Add the plugin from the client's plugin settings with the repository URL `https://github.com/varity-labs/varity-plugin`. In Kiro, open the Powers panel, choose **Add Custom Power**, then **Import power from GitHub**.
+**Other clients**
+
+For VS Code and Kiro, use the repository URL `https://github.com/varity-labs/varity-plugin`.
+
+- [VS Code](https://code.visualstudio.com/docs/agent-customization/agent-plugins): In the Command Palette, run **Chat: Install Plugin from Source** and paste the repository URL.
+- [Kiro](https://kiro.dev/docs/powers/installation/): Open **Powers → Add Custom Power → Import power from a repository URL** (before 1.4.236: **Import power from GitHub**). Paste the repository root URL, not the standalone skill path, and select **Install**.
+- [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-finding-installing): If your organization's policy allows it, add `varity-labs/varity-plugin` as a marketplace, then install `varity` from it.
+- [Codex CLI](https://learn.chatgpt.com/docs/plugins.md): Configure the `varity-labs/varity-plugin` marketplace, open `/plugins`, install `varity@varity-plugin` and start a new session. These steps are for the CLI, not the IDE extension.
+- [Cursor](https://docs.grok.com/build/agents-window/plugins.md): If your team doesn't provide the plugin through its marketplace, use the server-only setup below.
 
 **Skill only:** add the `deploy-with-varity` skill to any agent that reads Agent Skills.
 
