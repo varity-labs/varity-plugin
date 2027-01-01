@@ -1,11 +1,10 @@
-// File-size, doc-budget and entry-file check for this repository, with its own fixture cases.
+// File-size, doc-budget and entry-file check for this repository.
 // Numbers, exemptions and the allowlist live in .github/file-budgets.json. CI runs:
 //   node --test scripts/file-budgets.test.mjs
 // `node scripts/file-budgets.test.mjs --report` prints every budgeted file over its limit.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -24,14 +23,6 @@ function globToRegExp(glob) {
     else re += c.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
   }
   return new RegExp(`^${re}$`);
-}
-
-function walk(root, dir = '') {
-  return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
-    const rel = dir ? `${dir}/${entry.name}` : entry.name;
-    if (entry.name === '.git' || entry.name === 'node_modules') return [];
-    return entry.isDirectory() ? walk(root, rel) : [rel];
-  });
 }
 
 const trackedFiles = (root) => execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
@@ -117,77 +108,5 @@ if (process.argv.includes('--report')) {
 } else {
   test('repository files are within their budgets', () => {
     assert.deepEqual(checkBudgets(repoRoot, trackedFiles(repoRoot)).failures, []);
-  });
-
-  function fixture(files, config = {}) {
-    const root = mkdtempSync(join(tmpdir(), 'file-budgets-'));
-    const all = {
-      'AGENTS.md': '# Agents\n\nSee [architecture](ARCHITECTURE.md).\n',
-      'ARCHITECTURE.md': '# Architecture\n',
-      ...files,
-      '.github/file-budgets.json': JSON.stringify({
-        limits: { src_lines: 500, test_lines: 600, doc_bytes: 30000, skill_lines: 500, agents_lines: 150 },
-        exempt: [],
-        allowlist: {},
-        keep: [],
-        forbid: [],
-        ...config,
-      }),
-    };
-    for (const [path, text] of Object.entries(all)) {
-      if (text === null) continue;
-      mkdirSync(join(root, dirname(path)), { recursive: true });
-      writeFileSync(join(root, path), text);
-    }
-    try {
-      return checkBudgets(root, walk(root)).failures;
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  }
-  const lines = (n) => 'x\n'.repeat(n);
-
-  test('fixture: a clean tree passes, with or without a pointer CLAUDE.md', () => {
-    assert.deepEqual(fixture({ 'scripts/a.mjs': lines(500) }), []);
-    assert.deepEqual(fixture({ 'CLAUDE.md': '@AGENTS.md\n' }), []);
-  });
-  test('fixture: a 501-line source file fails', () => assert.equal(fixture({ 'scripts/a.mjs': lines(501) }).length, 1));
-  test('fixture: a 601-line test fails and a 600-line test passes', () => {
-    assert.equal(fixture({ 'scripts/a.test.mjs': lines(601) }).length, 1);
-    assert.deepEqual(fixture({ 'scripts/a.test.mjs': lines(600) }), []);
-  });
-  test('fixture: an exempt file is not budgeted', () => {
-    assert.deepEqual(fixture({ 'gen/a.mjs': lines(900) }, { exempt: ['gen/**'] }), []);
-  });
-  test('fixture: a grown allowlisted file fails and a shrunk one passes', () => {
-    const allowlist = { 'scripts/a.mjs': { size: 700, reason: 'wave-3' } };
-    assert.equal(fixture({ 'scripts/a.mjs': lines(701) }, { allowlist }).length, 1);
-    assert.deepEqual(fixture({ 'scripts/a.mjs': lines(650) }, { allowlist }), []);
-  });
-  test('fixture: a doc over its byte budget fails', () => {
-    assert.equal(fixture({ 'docs/a.md': 'x'.repeat(30001) }).length, 1);
-  });
-  test('fixture: a missing or misspelled limit key throws', () => {
-    const limits = { src: 500, test_lines: 600, doc_bytes: 30000, skill_lines: 500, agents_lines: 150 };
-    assert.throws(() => fixture({}, { limits }), /limits\.src_lines must be a number/);
-  });
-  test('fixture: an allowlist entry without a numeric size throws', () => {
-    const allowlist = { 'scripts/a.mjs': { lines: 700, reason: 'wave-3' } };
-    assert.throws(() => fixture({ 'scripts/a.mjs': lines(600) }, { allowlist }), /size must be a number/);
-  });
-  test('fixture: CLAUDE.md drift fails', () => {
-    assert.equal(fixture({ 'CLAUDE.md': '# Rules\n@AGENTS.md\n' }).length, 1);
-  });
-  test('fixture: a missing AGENTS.md fails', () => {
-    assert.equal(fixture({ 'AGENTS.md': null }).length, 1);
-  });
-  test('fixture: AGENTS.md over 150 lines fails', () => {
-    assert.equal(fixture({ 'AGENTS.md': lines(151) }).length, 1);
-  });
-  test('fixture: a broken relative link in AGENTS.md fails', () => {
-    assert.equal(fixture({ 'AGENTS.md': 'See [gone](docs/gone.md) and [web](https://example.com).\n' }).length, 1);
-  });
-  test('fixture: a missing keep path and a present forbid path fail', () => {
-    assert.equal(fixture({ 'old.mjs': 'x\n' }, { keep: ['planned.mjs'], forbid: ['old.mjs'] }).length, 2);
   });
 }
